@@ -2,6 +2,7 @@ import type { Rule } from 'eslint';
 import type { CssBlock, CssComment, CssDeclaration, CssStatement, CssStyleSheet } from '../core/css.js';
 import type { CssSourceCode } from '../css-language.js';
 import { toSingleLine } from '../core/measure.js';
+import { hasCompetingProperties } from '../core/shorthands.js';
 import { detectLineEnding } from '../core/newline.js';
 import { resolveSortDeclarationsOptions, sortDeclarationsSchema } from '../options.js';
 
@@ -183,6 +184,14 @@ const sortDeclarations: Rule.RuleModule = {
       for (const chunk of run) {
         if (properties.has(chunk.node.property)) return;
         properties.add(chunk.node.property);
+      }
+      // The same goes for a shorthand and one of its longhands
+      // (`background` / `background-size`): the later one wins.
+      if (hasCompetingProperties([...properties])) return;
+      // The fix moves whole lines: declarations sharing a line
+      // (`.a { b: 1; c: 2; }`) are written as they are.
+      for (let i = 1; i < run.length; i++) {
+        if ((run[i] as DeclarationChunk).startLine === (run[i - 1] as DeclarationChunk).endLine) return;
       }
 
       let sorted = true;

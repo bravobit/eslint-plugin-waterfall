@@ -122,6 +122,12 @@ groups need at least two entries.
 - **At-rules** (`@include`, `@extend`, …) and nested rules — boundaries.
 - **Duplicate properties** in one group (`display: -webkit-box; display: flex;`)
   — cascade fallbacks whose order is meaning, the whole group is left alone.
+- **Properties that set the same part of the style** in one group — a
+  shorthand and its longhand (`background` / `background-size`), physical and
+  logical (`margin-left` / `margin-inline-start`), vendor-prefixed variants,
+  `all` — the later one wins, so the whole group is left alone.
+- **Several declarations on one line** — the fix moves whole lines, so such a
+  group is left alone.
 - Anything the tolerant scanner does not recognise — unknown syntax becomes a
   boundary, never a rewrite.
 

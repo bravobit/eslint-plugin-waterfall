@@ -94,6 +94,47 @@ describe('sort-declarations', () => {
     ).toEqual([]);
   });
 
+  it('never moves a longhand before its shorthand (it would be reset)', () => {
+    expect(
+      messages('.a {\n  text-decoration: underline dotted;\n  text-decoration-thickness: 1px;\n}\n'),
+    ).toEqual([]);
+    expect(
+      messages('.a {\n  background: linear-gradient(red, blue);\n  background-size: 80rem 100%;\n}\n'),
+    ).toEqual([]);
+    expect(
+      messages('.a {\n  animation: shimmer 1.6s ease-in-out infinite;\n  animation-delay: 0.1s;\n}\n'),
+    ).toEqual([]);
+  });
+
+  it('never reorders a longhand that comes before its shorthand either', () => {
+    expect(messages('.a {\n  background-color: red;\n  background: none;\n}\n')).toEqual([]);
+  });
+
+  it('treats nested shorthands, logical properties and vendor prefixes as competing', () => {
+    expect(messages('.a {\n  border: 1px solid red;\n  border-top-color: blue;\n}\n')).toEqual([]);
+    expect(messages('.a {\n  margin-left: 1rem;\n  margin-inline-start: 2rem;\n}\n')).toEqual([]);
+    expect(messages('.a {\n  -webkit-mask-image: url(a.svg);\n  mask: none;\n}\n')).toEqual([]);
+    expect(messages('.a {\n  all: unset;\n  display: block;\n}\n')).toEqual([]);
+    expect(messages('.a {\n  row-gap: 1rem;\n  grid-gap: 2rem;\n}\n')).toEqual([]);
+  });
+
+  it('never touches declarations that share a line', () => {
+    expect(messages('.a {\n  .b { line-height: 2; height: auto; padding: 10px; }\n}\n')).toEqual([]);
+    expect(messages(':root {\n  --text: #101828; --bg: #fff;\n  --accent-soft: #eef2ff;\n  --x: 1;\n}\n')).toEqual([]);
+  });
+
+  it('still sorts runs whose properties do not compete', () => {
+    expect(fix('.a {\n  border: 1px solid red;\n  border-radius: 4px;\n}\n')).toBe(
+      '.a {\n  border-radius: 4px;\n  border: 1px solid red;\n}\n',
+    );
+    expect(fix('.a {\n  max-width: 800px;\n  width: auto;\n}\n')).toBe(
+      '.a {\n  width: auto;\n  max-width: 800px;\n}\n',
+    );
+    expect(fix('.a {\n  --spacing-large: 2rem;\n  margin: 0;\n}\n')).toBe(
+      '.a {\n  margin: 0;\n  --spacing-large: 2rem;\n}\n',
+    );
+  });
+
   it('moves leading comments along with their declaration', () => {
     expect(fix('.a {\n  bbbb: 2;\n  /* note */\n  a: 1;\n}\n')).toBe(
       '.a {\n  /* note */\n  a: 1;\n  bbbb: 2;\n}\n',

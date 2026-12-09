@@ -38,6 +38,17 @@ Groups that contain the **same property twice** are never touched: duplicate
 properties are cascade fallbacks (`display: -webkit-box; display: flex;`) and
 their order carries meaning.
 
+The same goes for groups with **properties that set the same part of the
+style**: a shorthand and one of its longhands (`background` and
+`background-size`, `animation` and `animation-delay`, `border` and
+`border-top-color`), a physical and a logical property (`margin-left` and
+`margin-inline-start`), vendor-prefixed variants (`-webkit-mask-image` and
+`mask`) and `all`. The later declaration wins, so sorting them would change the
+result — a longhand moved above its shorthand is silently reset.
+
+Groups with **several declarations on one line** (`.a { b: 1; c: 2; }`) are
+left alone as well: the fix moves whole lines.
+
 Examples of **incorrect** code:
 
 ```scss

@@ -1,5 +1,20 @@
 # @bravobit/eslint-plugin-waterfall
 
+## 3.0.2
+
+### Patch Changes
+
+- `sort-declarations` no longer reorders declarations that set the same part
+  of the style: a shorthand and one of its longhands (`background` and
+  `background-size`, `text-decoration` and `text-decoration-thickness`), a
+  physical and a logical property, vendor-prefixed variants and `all`. Sorting
+  them could move a longhand above its shorthand, which then silently reset
+  it. Such groups are left alone, like duplicate properties already were.
+- `sort-declarations` no longer breaks declarations that share a line
+  (`.a { line-height: 2; height: auto; }`): its fix took everything before a
+  declaration on that line for indentation and copied selectors and
+  declarations. Groups with several declarations on one line are left alone.
+
 ## 3.0.1
 
 ### Patch Changes
